@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Checkout — The New York Times</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@200;400;500;600;700&family=Playfair+Display:wght@300;400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    /* Color tokens (from Figma) */
+    --text-primary: #121212;
+    --text-secondary: #666666;
+    --text-placeholder: #888888;
+    --content-secondary: #5a5a5a;
+    --stroke-tertiary: #e2e2e2;
+    --stroke-card: #dfdfdf;
+    --stroke-primary: #121212;
+    --positive: #267c30;
+    --newsprint25: #f4f5f2;
+    --link: #346eb7;
+    --link-alt: #316790;
+    --white: #ffffff;
+
+    --font-sans: "Libre Franklin", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: #e9e9e9;
+    font-family: var(--font-sans);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Mobile frame — 375px as per the Figma design */
+  .frame {
+    width: 375px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--white);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* ---------- Global Header ---------- */
+  .global-header {
+    height: 48px;
+    background: var(--white);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .t-logo {
+    position: absolute;
+    left: 16px;
+    top: 12px;
+    width: 18.6px;
+    height: 24px;
+  }
+  .t-logo svg { display: block; width: 100%; height: 100%; }
+
+  /* ---------- Body / Accordion ---------- */
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 32px 16px 64px;
+  }
+
+  h1.checkout {
+    font-family: var(--font-serif);
+    font-weight: 300;
+    font-size: 36px;
+    line-height: 44px;
+    color: var(--text-primary);
+  }
+
+  .steps { display: flex; flex-direction: column; }
+
+  /* A single accordion step */
+  .step { position: relative; width: 100%; }
+  .step + .step .step-header { border-top: 1px solid var(--stroke-tertiary); }
+  /* Active step gets a heavier 2px primary top rule */
+  .step.active .step-header { border-top: 2px solid var(--stroke-primary); }
+
+  .step-header {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    background: var(--white);
+    border: none;
+    border-top: 1px solid var(--stroke-tertiary);
+    cursor: pointer;
+    font-family: var(--font-sans);
+    text-align: left;
+  }
+
+  .step-title {
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+    color: var(--text-secondary);
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 24px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .step.active .step-title {
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 27px;
+  }
+
+  .saved-info {
+    flex: 1 1 0;
+    min-width: 0;
+    color: var(--text-placeholder);
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 21px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .edit-link {
+    flex-shrink: 0;
+    color: var(--text-secondary);
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 21px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .edit-link:hover { color: var(--text-primary); }
+
+  /* Collapsible panel for steps 1 & 2 (edit forms) */
+  .step-panel {
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 0.28s ease;
+  }
+  .step.active .step-panel { max-height: 600px; }
+
+  .edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 4px 0 16px;
+  }
+  .edit-form label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--content-secondary);
+  }
+  .edit-form input {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    padding: 10px 12px;
+    border: 1px solid #b3b3b3;
+    border-radius: 3px;
+    color: var(--text-primary);
+  }
+  .edit-form input:focus {
+    outline: 2px solid var(--link);
+    outline-offset: 1px;
+    border-color: var(--link);
+  }
+  .edit-form .save-btn {
+    align-self: flex-start;
+    margin-top: 4px;
+    background: var(--text-primary);
+    color: var(--white);
+    border: none;
+    border-radius: 3px;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 14px;
+    padding: 8px 16px;
+    cursor: pointer;
+  }
+  .edit-form .save-btn:hover { background: #333; }
+
+  /* ---------- Review section ---------- */
+  .review {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 16px;
+  }
+
+  /* Order summary card */
+  .order-summary {
+    border: 1px solid var(--stroke-card);
+    border-radius: 3px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .sub-title {
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--text-primary);
+  }
+  .sub-desc {
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--content-secondary);
+    margin-top: 4px;
+  }
+
+  .rule { height: 1px; width: 100%; background: var(--stroke-tertiary); }
+  .rule--primary { background: var(--stroke-primary); }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .row-label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-primary);
+  }
+  .row-value {
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-primary);
+    text-align: right;
+  }
+
+  .info-btn {
+    width: 16px; height: 16px;
+    border: none; background: none; padding: 0; cursor: pointer;
+    color: var(--text-secondary);
+    position: relative;
+    display: inline-flex;
+  }
+  .info-btn svg { width: 16px; height: 16px; display: block; }
+  .info-tip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    background: var(--text-primary);
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.4;
+    padding: 8px 10px;
+    border-radius: 4px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.15s ease;
+    z-index: 5;
+    text-align: left;
+  }
+  .info-tip::after {
+    content: "";
+    position: absolute;
+    top: 100%; left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: var(--text-primary);
+  }
+  .info-btn.open .info-tip,
+  .info-btn:hover .info-tip { opacity: 1; visibility: visible; }
+
+  .total-block { display: flex; flex-direction: column; gap: 4px; }
+  .total-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-primary);
+  }
+  .total-legal {
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--content-secondary);
+  }
+
+  .savings-row { display: flex; align-items: center; justify-content: space-between; }
+  .see-details {
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 21px;
+    color: var(--content-secondary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    background: none; border: none; cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .see-details:hover { color: var(--text-primary); }
+  .savings-amt {
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--positive);
+  }
+
+  /* Automatic Renewal Terms */
+  .arl {
+    background: var(--newsprint25);
+    border-radius: 3px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    color: var(--text-primary);
+  }
+  .arl p {
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1.3;
+  }
+  .arl a { color: var(--link); font-weight: 600; text-decoration: underline; }
+  .arl a:hover { color: #234e82; }
+
+  .agree {
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 21px;
+    color: #000;
+  }
+  .agree a { color: var(--link); text-decoration: underline; }
+  .agree a:hover { color: #234e82; }
+
+  /* CTA */
+  .cta { display: flex; flex-direction: column; gap: 16px; align-items: center; }
+  .purchase-btn {
+    width: 100%;
+    min-height: 44px;
+    background: var(--text-primary);
+    color: var(--white);
+    border: none;
+    border-radius: 3px;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 16px;
+    transition: background 0.15s ease;
+  }
+  .purchase-btn:hover { background: #333333; }
+  .purchase-btn:active { background: #000; }
+  .purchase-btn:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  .purchase-btn.done { background: var(--positive); }
+
+  .trust-signal {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--content-secondary);
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  .trust-signal svg { width: 16px; height: 16px; display: block; }
+
+  /* ---------- Global Footer ---------- */
+  .global-footer { display: flex; flex-direction: column; }
+  .customer-care {
+    height: 48px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-top: 1px solid var(--stroke-tertiary);
+    border-bottom: 1px solid var(--stroke-tertiary);
+  }
+  .customer-care p {
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 21px;
+    color: var(--text-primary);
+    text-align: center;
+  }
+  .customer-care a { color: var(--link-alt); text-decoration: underline; }
+  .footer-legal {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 16px 0;
+    color: var(--text-secondary);
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 18px;
+  }
+  .footer-legal a { color: var(--text-secondary); text-decoration: none; }
+  .footer-legal a:hover { text-decoration: underline; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--text-primary);
+    color: var(--white);
+    padding: 12px 20px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 20;
+  }
+  .toast.show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+</style>
+</head>
+<body>
+  <main class="frame">
+    <!-- Global Header -->
+    <header class="global-header">
+      <div class="t-logo" aria-label="The New York Times">
+        <!-- NYT "T" logo (approximation) -->
+        <svg viewBox="0 0 186 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+          <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle"
+                font-family="Playfair Display, Georgia, serif" font-weight="700"
+                font-size="300" fill="#121212">T</text>
+        </svg>
+      </div>
+    </header>
+
+    <!-- Body -->
+    <div class="body">
+      <h1 class="checkout">Checkout</h1>
+
+      <div class="steps" id="accordion">
+
+        <!-- Step 1: Account -->
+        <section class="step" data-step="account">
+          <button class="step-header" type="button" data-toggle>
+            <span class="step-title"><span>1.</span><span>Account</span></span>
+            <span class="saved-info">your@email.com</span>
+            <span class="edit-link" data-edit-label>Edit</span>
+          </button>
+          <div class="step-panel">
+            <form class="edit-form" onsubmit="return false;">
+              <label for="email">Email address</label>
+              <input id="email" type="email" value="your@email.com" autocomplete="email" />
+              <button type="submit" class="save-btn" data-save>Save &amp; continue</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- Step 2: Payment -->
+        <section class="step" data-step="payment">
+          <button class="step-header" type="button" data-toggle>
+            <span class="step-title"><span>2.</span><span>Payment</span></span>
+            <span class="saved-info">Card ending in 5557</span>
+            <span class="edit-link" data-edit-label>Edit</span>
+          </button>
+          <div class="step-panel">
+            <form class="edit-form" onsubmit="return false;">
+              <label for="card">Card number</label>
+              <input id="card" type="text" inputmode="numeric" value="•••• •••• •••• 5557" autocomplete="cc-number" />
+              <button type="submit" class="save-btn" data-save>Save &amp; continue</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- Step 3: Review (active by default) -->
+        <section class="step active" data-step="review">
+          <button class="step-header" type="button" data-toggle>
+            <span class="step-title"><span>3.</span><span>Review</span></span>
+          </button>
+
+          <div class="review">
+            <!-- Order summary card -->
+            <div class="order-summary">
+              <div class="subscription">
+                <div class="sub-title">All Access subscription</div>
+                <div class="sub-desc">Unlimited digital access to The New York Times.</div>
+              </div>
+
+              <div class="rule"></div>
+
+              <div class="row">
+                <span class="row-label">
+                  Weekly price
+                  <button class="info-btn" type="button" data-info aria-label="More about weekly price">
+                    <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                      <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.2"/>
+                      <circle cx="8" cy="4.6" r="0.95" fill="currentColor"/>
+                      <rect x="7.35" y="6.6" width="1.3" height="5" rx="0.65" fill="currentColor"/>
+                    </svg>
+                    <span class="info-tip">The weekly rate your subscription is calculated from. You are billed every 4 weeks.</span>
+                  </button>
+                </span>
+                <span class="row-value">$1.00</span>
+              </div>
+
+              <div class="rule"></div>
+
+              <div class="total-block">
+                <div class="total-row">
+                  <span>Total due every 4 weeks</span>
+                  <span>$4.00 USD</span>
+                </div>
+                <div class="total-legal">Welcome offer price until: October 30, 2025</div>
+              </div>
+
+              <div class="rule rule--primary"></div>
+
+              <div class="savings-row">
+                <button class="see-details" type="button" data-details>See details</button>
+                <span class="savings-amt">You save $26.00</span>
+              </div>
+            </div>
+
+            <!-- Automatic Renewal Terms -->
+            <div class="arl">
+              <p>Automatic Renewal Terms</p>
+              <p>Your payment method will be automatically charged ${First tier price} every {Billing period} for {First tier duration}.</p>
+              <p>It will then be automatically charged ${Second tier price} every {Billing period} thereafter, starting on {Date}. You will be charged in advance.</p>
+              <p>Prices subject to change.</p>
+              <p>Sales tax may apply.</p>
+              <p>Your subscription will continue until you cancel. You can cancel your subscription prior to renewal online at any time in your <a href="https://www.nytimes.com/account/" target="_blank" rel="noopener">Account settings</a>, or during limited hours by <a href="https://help.nytimes.com/hc/en-us/articles/360003499613-Cancel-Your-Subscription" target="_blank" rel="noopener">chat or phone</a>. For subscribers in the U.S., cancellation takes effect at the end of your current billing period. For international subscribers, see our <a href="https://help.nytimes.com/hc/en-us/articles/115014893428-Terms-of-Service" target="_blank" rel="noopener">Terms of Service</a> for further information.</p>
+            </div>
+
+            <!-- Agreement -->
+            <p class="agree">By subscribing, you agree to our <a href="https://help.nytimes.com/hc/en-us/articles/115014893968-Terms-of-Sale" target="_blank" rel="noopener">Terms of Sale</a> and <a href="https://help.nytimes.com/hc/en-us/articles/115014893428-Terms-of-Service" target="_blank" rel="noopener">Terms of Service</a>.</p>
+
+            <!-- CTA -->
+            <div class="cta">
+              <button class="purchase-btn" type="button" id="purchase">Purchase Subscription</button>
+              <div class="trust-signal">
+                <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <rect x="3" y="7" width="10" height="6.5" rx="1.2" stroke="currentColor" stroke-width="1.2"/>
+                  <path d="M5 7V5.2a3 3 0 0 1 6 0V7" stroke="currentColor" stroke-width="1.2"/>
+                </svg>
+                <span>Secure transaction</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- Global Footer -->
+    <footer class="global-footer">
+      <div class="customer-care">
+        <p>Need help? <a href="https://help.nytimes.com/" target="_blank" rel="noopener">Contact Customer Care</a></p>
+      </div>
+      <div class="footer-legal">
+        <span>© 2022 The New York Times Company</span>
+        <a href="https://www.nytimes.com/privacy/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>
+      </div>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      var accordion = document.getElementById("accordion");
+      var steps = Array.prototype.slice.call(accordion.querySelectorAll(".step"));
+
+      function openStep(target) {
+        steps.forEach(function (s) {
+          s.classList.toggle("active", s === target);
+        });
+      }
+
+      // Clicking a step header (or its Edit label) expands that step, collapses others.
+      steps.forEach(function (step) {
+        var header = step.querySelector("[data-toggle]");
+        header.addEventListener("click", function () {
+          openStep(step);
+        });
+        // Save & continue collapses back to Review
+        var save = step.querySelector("[data-save]");
+        if (save) {
+          save.addEventListener("click", function () {
+            var review = accordion.querySelector('[data-step="review"]');
+            openStep(review);
+            showToast("Saved");
+          });
+        }
+      });
+
+      // Info tooltip — toggle on click (hover handled via CSS)
+      var infoBtn = document.querySelector("[data-info]");
+      if (infoBtn) {
+        infoBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          infoBtn.classList.toggle("open");
+        });
+        document.addEventListener("click", function () {
+          infoBtn.classList.remove("open");
+        });
+      }
+
+      // See details stub
+      var details = document.querySelector("[data-details]");
+      if (details) {
+        details.addEventListener("click", function () {
+          showToast("Welcome offer: $1/week for 8 weeks, then standard rate.");
+        });
+      }
+
+      // Purchase button stub
+      var purchase = document.getElementById("purchase");
+      purchase.addEventListener("click", function () {
+        purchase.classList.add("done");
+        purchase.textContent = "✓ Subscription confirmed";
+        showToast("Thank you! Your subscription is active.");
+        setTimeout(function () {
+          purchase.classList.remove("done");
+          purchase.textContent = "Purchase Subscription";
+        }, 3500);
+      });
+
+      // Toast helper
+      var toast = document.getElementById("toast");
+      var toastTimer;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove("show");
+        }, 2600);
+      }
+    })();
+  </script>
+</body>
+</html>
